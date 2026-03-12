@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Chat</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="bg-orbs"></div>
+<div class="bg-tech"></div>
+<div class="bg-streams"></div>
+
+<div class="page-shell">
+  <div class="navbar">
+    <div class="logo">
+      <div class="logo-mark">A</div>
+      <span>AI Employee</span>
+    </div>
+
+    <button class="nav-btn" onclick="window.location.href='index.html'">
+      Back to home
+    </button>
+  </div>
+
+  <div class="chat-container">
+    <h2>AI Employee Chat</h2>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="message"
+        placeholder="Describe what you need help with..."
+      >
+
+      <button onclick="sendMessage()">
+        Send
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+
+
+async function sendMessage()
+
+{
+
+
+let message = document.getElementById("message").value;
+
+
+let chatBox = document.getElementById("chatBox");
+
+
+chatBox.innerHTML +=
+
+"<p class='user'>You: "+message+"</p>";
+
+
+let response = await fetch(
+
+"http://3.25.227.93:8000/chat",
+
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+message:message,
+
+token:"yourtoken"
+
+})
+
+}
+
+);
+
+
+let data = await response.json();
+
+
+chatBox.innerHTML +=
+
+"<p class='ai'>AI: "+data.response+"</p>";
+
+
+}
+
+
+</script>
+
+<script>
+// Local "AI employee" bot that works fully in the browser (no server, no API).
+function generateBotReply(message) {
+  const text = message.toLowerCase();
+
+  if (text.includes("hi") || text.includes("hello") || text.includes("hey")) {
+    return "Hello! I’m your AI Assistant. How can I help you with your work today?";
+  }
+
+  if (text.includes("task") || text.includes("project") || text.includes("work")) {
+    return "Got it. Tell me the task in detail and I’ll help you break it into clear steps or draft what you need.";
+  }
+
+  if (text.includes("leave") || text.includes("vacation") || text.includes("holiday")) {
+    return "You can apply for leave by informing your manager and updating your HR system. I can help you draft a professional leave request message if you’d like.";
+  }
+
+  if (text.includes("salary") || text.includes("pay") || text.includes("hike") || text.includes("promotion")) {
+    return "For salary and promotion topics, check your company policy and talk to your manager. I can help you prepare points and a clear message for that discussion.";
+  }
+
+  if (text.includes("meeting") || text.includes("call") || text.includes("schedule")) {
+    return "Share the meeting purpose, attendees, and preferred time, and I’ll help you plan an agenda or a message to send.";
+  }
+
+  return "I’m here to support you like an assistant at work—give me a clear question or task (for example: 'draft an email to my manager about tomorrow’s leave') and I’ll generate it for you.";
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const message = input.value.trim();
+  const chatBox = document.getElementById("chatBox");
+
+  if (!message) {
+    return;
+  }
+
+  // show user message
+  chatBox.innerHTML += "<p class='user'>You: " + message + "</p>";
+  input.value = "";
+
+  // simulate a quick AI response
+  const loadingId = "ai-loading-" + Date.now();
+  chatBox.innerHTML += "<p class='ai' id='" + loadingId + "'>AI: typing...</p>";
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  setTimeout(function () {
+    const reply = generateBotReply(message);
+    const loadingEl = document.getElementById(loadingId);
+    if (loadingEl) {
+      loadingEl.textContent = "AI: " + reply;
+    } else {
+      chatBox.innerHTML += "<p class='ai'>AI: " + reply + "</p>";
+    }
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }, 400); // small delay to feel responsive
+}
+
+// Allow pressing Enter in the input to send the message
+window.addEventListener("load", function () {
+  const input = document.getElementById("message");
+  if (!input) return;
+
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+});
+</script>
+
+</body>
+
+
+</html>
